@@ -1,0 +1,17 @@
+.env
+*.pem
+*.key
+target/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*.log
+*.tar
+*.tgz
+.idea/
+.DS_Store
+.local/
+crash.*
+kubeconfig*

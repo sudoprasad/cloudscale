@@ -1,0 +1,4 @@
+CONTAINER ID   NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+093b770d23ae   cloudscale-api-1     0.52%     300.6MiB / 7.721GiB   3.80%     11kB / 8.74kB     0B / 0B      41
+a7bcead29505   cloudscale-db-1      0.04%     27.09MiB / 7.721GiB   0.34%     6.32kB / 5.08kB   0B / 553kB   10
+2d77e99fc2e4   cloudscale-redis-1   2.78%     10.29MiB / 7.721GiB   0.13%     3.59kB / 2.05kB   0B / 0B      6

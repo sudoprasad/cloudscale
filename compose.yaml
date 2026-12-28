@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: results
+      POSTGRES_DB: results
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?generate .env first}
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U results -d results"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    image: ${APP_IMAGE:-cloudscale:v1}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/results
+      DB_PASSWORD: ${DB_PASSWORD:?missing}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?missing}
+      REDIS_HOST: redis
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+volumes:
+  pg: {}

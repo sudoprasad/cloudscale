@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudScale | Results</title>
+<style>
+body{margin:10vh auto;max-width:30rem;padding:20px;background:#0c2135;color:#eff7fa;font:18px/1.55 system-ui}
+small{color:#67e8c8;letter-spacing:.1em}input,button{display:block;box-sizing:border-box;width:100%;font:inherit;border-radius:7px;border:0;padding:10px;margin:5px 0 18px}
+button{background:#67e8c8;color:#102539;font-weight:bold;cursor:pointer}output{white-space:pre-line}p{color:#b9cfdf}
+</style>
+<small>CLOUDSCALE / DEMO</small>
+<h1>Exam results</h1><p>Use a synthetic student number from 1 to 1000. This lab uses a shared access code.</p>
+<form><label>Student number<input id="student" type="number" min="1" max="1000" value="42" required></label>
+<label>Access code<input id="code" type="password" required></label>
+<button>View result</button></form><output aria-live="polite"></output>
+<script>
+const el = s => document.querySelector(s)
+el('form').onsubmit = async e => {
+ e.preventDefault()
+ const out=el('output')
+ out.textContent='Checking…'
+ try {
+  const r=await fetch('/api/result',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({student:Number(el('#student').value),password:el('#code').value})})
+  if(!r.ok) throw new Error(r.status===401?'Check your access code.':'Lookup failed ('+r.status+')')
+  const x=await r.json()
+  out.textContent='Score  '+x.score+' / 100\nCache  '+x.cache+'  ·  '+x.release+'  ·  '+x.host
+ } catch(err){out.textContent=err.message}
+}
+</script></html>

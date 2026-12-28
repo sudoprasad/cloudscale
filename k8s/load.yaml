@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 390
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: k6
+          image: grafana/k6:0.57.0
+          args: ["run", "/scripts/load.js"]
+          env:
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: lab, key: DEMO_PASSWORD}
+            - {name: PEAK, value: "35"}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+      volumes:
+        - name: scripts
+          configMap: {name: scripts}

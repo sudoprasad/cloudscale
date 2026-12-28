@@ -1,0 +1,147 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stable
+  labels:
+    app: stable
+spec:
+  selector:
+    app: release
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: candidate
+  labels:
+    app: candidate
+spec:
+  selector:
+    app: release
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: release
+  labels:
+    app: release
+spec:
+  selector:
+    app: release
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: verify-result
+spec:
+  metrics:
+  - name: correct-score
+    count: 3
+    interval: 5s
+    successCondition: result == true
+    failureLimit: 0
+    provider:
+      web:
+        url: http://candidate.cloudscale.svc.cluster.local:8080/api/check
+        jsonPath: '{$.ok}'
+        timeoutSeconds: 5
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: release
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: release
+  template:
+    metadata:
+      labels:
+        app: release
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: release
+        image: cloudscale:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: lab
+              key: DB_PASSWORD
+        - name: DEMO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: lab
+              key: DEMO_PASSWORD
+        - name: DB_URL
+          value: jdbc:postgresql://db:5432/results
+        - name: REDIS_HOST
+          value: redis
+        - name: RELEASE_NAME
+          value: v1
+        - name: CACHE_ON
+          value: 'true'
+        resources:
+          requests:
+            cpu: 200m
+            memory: 320Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities:
+            drop:
+            - ALL
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 60
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 5
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          periodSeconds: 4
+          timeoutSeconds: 3
+          failureThreshold: 3
+  strategy:
+    canary:
+      stableService: stable
+      canaryService: candidate
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+      - setWeight: 50
+      - pause:
+          duration: 20s
+      - analysis:
+          templates:
+          - templateName: verify-result
+      - setWeight: 100

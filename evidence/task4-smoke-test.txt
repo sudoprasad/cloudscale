@@ -1,0 +1,3 @@
+{"student":42,"score":82,"cache":"HIT","release":"v1","host":"36b44c31e951"}
+{"student":42,"score":82,"cache":"HIT","release":"v1","host":"36b44c31e951"}
+PASS — readiness, release, score and bad password

@@ -2,6 +2,16 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 export const options = {
+  summaryTrendStats: [
+    'avg',
+    'min',
+    'med',
+    'max',
+    'p(90)',
+    'p(95)',
+    'p(99)',
+    'count'
+  ],
   stages: [
     { duration: '30s', target: 5 },
     { duration: '1m', target: Number(__ENV.PEAK || 35) },

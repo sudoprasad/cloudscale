@@ -1,0 +1,14 @@
+title = "CloudScale Secret Scanning Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "k6 runtime environment variable reference"
+condition = "AND"
+paths = ['''^tests/load\.js$''']
+regexTarget = "secret"
+regexes = ['''^__ENV\.DEMO_PASSWORD$''']

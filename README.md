@@ -196,6 +196,28 @@ testing and Docker image creation.
 
 [Pipeline documentation](docs/experiments/15-jenkins-pipeline.md)
 
+
+## Centralized Logging
+
+Integrated Grafana Loki with Kubernetes application
+replicas for centralized log collection and analysis.
+
+| Metric | Result |
+|---|---|
+| Log backend | Grafana Loki |
+| Query language | LogQL |
+| Application pod coverage | 2/2 |
+| Log entries retrieved | 160 |
+| Ingestion status | HTTP 204 |
+| Memory usage | 100 MiB |
+
+Application logs were collected using a Python-based
+snapshot collector and explored through Grafana.
+
+![Grafana Loki](docs/images/grafana-loki.png)
+
+[Centralized logging experiment](docs/experiments/16-centralized-logging.md)
+
 ## Next steps
 
 - Validate parameterized Kubernetes deployment through Jenkins.

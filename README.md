@@ -151,9 +151,34 @@ The analyzer reads local k6 logs and replica samples. Raw trial folders stay loc
 | [tests/](tests/) | Smoke checks, k6 workloads, recorders and analysis scripts |
 | [docs/experiments/](docs/experiments/) | Experimental setup, measurements and limitations |
 
+
+## Progressive Delivery and Automatic Rollback
+
+Implemented canary deployments using Argo Rollouts with
+automated application-level validation.
+
+| Experiment | Outcome |
+|---|---|
+| Healthy canary promotion | v1 → v2 |
+| Automated validation | 3/3 successful |
+| Faulty candidate detection | Successful |
+| Automatic deployment abort | Successful |
+| Stable service observations | 152 |
+| Failed observations | 0 |
+| Final stable release | v2 |
+
+The experiment demonstrated automatic protection of the
+stable release when a candidate failed business-level
+validation. The desired configuration was then restored
+to the verified stable version.
+
+### Experiment documentation
+
+- [Canary Deployment](docs/experiments/13-canary-deployment.md)
+- [Automatic Rollback](docs/experiments/14-automatic-rollback.md)
+
 ## Next steps
 
-- Validate healthy canary releases and automatic aborts with Argo Rollouts.
 - Exercise the Jenkins pipeline and verify local releases.
 - Evaluate an optional short-lived AWS deployment using Terraform, ECR and EC2.
 

@@ -177,9 +177,28 @@ to the verified stable version.
 - [Canary Deployment](docs/experiments/13-canary-deployment.md)
 - [Automatic Rollback](docs/experiments/14-automatic-rollback.md)
 
+
+## Continuous Integration with Jenkins
+
+Implemented a Jenkins pipeline for automated application
+testing and Docker image creation.
+
+| Pipeline Stage | Implementation |
+|---|---|
+| Source checkout | GitHub |
+| Automated testing | Maven and JUnit |
+| Container build | Docker |
+| Image versioning | Git commit and build number |
+| Build trigger | SCM polling every five minutes |
+| Kubernetes deployment | Optional, manually controlled |
+
+![Jenkins Pipeline](docs/images/jenkins-pipeline.png)
+
+[Pipeline documentation](docs/experiments/15-jenkins-pipeline.md)
+
 ## Next steps
 
-- Exercise the Jenkins pipeline and verify local releases.
+- Validate parameterized Kubernetes deployment through Jenkins.
 - Evaluate an optional short-lived AWS deployment using Terraform, ECR and EC2.
 
 The repository includes starter files for these stages. The results reported here cover the local experiments only.
